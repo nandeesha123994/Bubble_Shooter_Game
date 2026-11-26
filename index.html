@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, user-scalable=no"
+    />
+    <title>Bubble Shooter</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header id="hud" class="glass">
+        <div class="stat"><span>Level</span><b id="hLevel">1</b></div>
+        <div class="stat"><span>Score</span><b id="hScore">0</b></div>
+        <div class="stat"><span>Best</span><b id="hBest">0</b></div>
+        <div class="stat"><span>Bubbles</span><b id="hLeft">0</b></div>
+        <div class="btns">
+          <button
+            id="bLeaderboardHud"
+            title="Leaderboard"
+            aria-label="Leaderboard"
+          >
+            🏆
+          </button>
+          <button id="bMenu" title="Level selection">☰</button>
+          <button id="bHome" title="Home screen" aria-label="Home screen">🏠</button>
+          <button id="bPause" title="Pause (P)">❚❚</button>
+          <button id="bRestart" title="Restart level">↻</button>
+          <button id="bMusic" title="Music on/off" aria-label="Music on/off">
+            ♫
+          </button>
+          <button
+            id="bMute"
+            title="Sound effects on/off"
+            aria-label="Sound effects on/off"
+          >
+            🔊
+          </button>
+          <button
+            id="bAudioSettings"
+            title="Audio volume settings"
+            aria-label="Audio volume settings"
+          >
+            ⚙
+          </button>
+        </div>
+      </header>
+      <main id="stage">
+        <canvas id="c"></canvas>
+        <aside
+          id="audioPanel"
+          class="audio-panel"
+          aria-label="Audio settings"
+          hidden
+        >
+          <div class="audio-panel-heading">
+            <b>Audio settings</b>
+            <button
+              type="button"
+              class="icon-btn"
+              id="bAudioClose"
+              aria-label="Close audio settings"
+            >
+              ×
+            </button>
+          </div>
+          <label for="musicVolume"
+            >Music volume <span id="musicVolumeText">28%</span></label
+          >
+          <input id="musicVolume" type="range" min="0" max="100" value="28" />
+          <label for="effectsVolume"
+            >Sound effects volume <span id="effectsVolumeText">65%</span></label
+          >
+          <input id="effectsVolume" type="range" min="0" max="100" value="65" />
+        </aside>
+
+        <section id="start" class="overlay show">
+          <span class="b" style="--c: #ff4d6d; --x: 8%; --d: 7s"></span
+          ><span class="b" style="--c: #4dabf7; --x: 25%; --d: 9s"></span>
+          <span class="b" style="--c: #51cf66; --x: 48%; --d: 6s"></span
+          ><span class="b" style="--c: #ffd43b; --x: 68%; --d: 8s"></span>
+          <span class="b" style="--c: #b197fc; --x: 86%; --d: 10s"></span>
+          <h1>Bubble<br />Shooter</h1>
+          <div class="welcome-card">
+            <b id="welcomeMessage">Welcome to Bubble Shooter!</b>
+            <span id="continueSummary">Level 1 is ready when you are.</span>
+          </div>
+          <div class="row">
+            <button class="big" id="bContinue">Continue Game</button>
+            <button class="big alt" id="bLevels">Choose Level</button>
+          </div>
+          <div class="row">
+            <button class="big alt reset-progress" id="bResetProgress">
+              Reset Progress
+            </button>
+          </div>
+          <small
+            >Mouse / touch to aim · click / release to shoot · P to pause</small
+          >
+        </section>
+
+        <section id="leaderboard" class="overlay">
+          <div class="leaderboard-panel">
+            <div class="leaderboard-heading">
+              <div>
+                <span class="eyebrow">Hall of fame</span>
+                <h2>Leaderboard</h2>
+              </div>
+              <span class="leaderboard-trophy" aria-hidden="true">🏆</span>
+            </div>
+            <form id="playerForm" class="player-form">
+              <label for="playerName">Your player name</label>
+              <div class="player-input-row">
+                <input
+                  id="playerName"
+                  name="playerName"
+                  type="text"
+                  maxlength="18"
+                  autocomplete="nickname"
+                  required
+                />
+                <button class="big" type="submit">Save</button>
+              </div>
+              <small id="playerSaved" aria-live="polite"></small>
+            </form>
+            <div class="my-rank-card">
+              <span>YOUR RANK</span>
+              <b id="myRank">Play a round to get ranked</b>
+              <span id="myBest">Personal best: 0</span>
+            </div>
+            <div
+              id="leaderboardList"
+              class="leaderboard-list"
+              aria-live="polite"
+            ></div>
+            <button class="big alt leaderboard-back" id="bLeaderboardBack">
+              Return to game
+            </button>
+          </div>
+        </section>
+        <div
+          id="scoreToast"
+          class="score-toast"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <section id="levels" class="overlay">
+          <div class="level-panel">
+            <div class="level-heading">
+              <div>
+                <span class="eyebrow">Campaign</span>
+                <h2>Choose a Level</h2>
+              </div>
+              <button class="icon-btn" id="bLevelClose" title="Close">×</button>
+            </div>
+            <div class="level-progress">
+              <div class="progress-copy">
+                <span>Progress</span>
+                <b id="levelProgressText">0 / 15</b>
+              </div>
+              <div class="progress-track">
+                <div id="levelProgressBar"></div>
+              </div>
+            </div>
+            <div
+              id="levelGrid"
+              class="level-grid"
+              aria-label="Level selection"
+            ></div>
+          </div>
+        </section>
+
+        <section id="pause" class="overlay">
+          <h2>Paused</h2>
+          <div class="row">
+            <button class="big" id="bResume">Resume</button
+            ><button class="big alt" data-act="restart">Restart</button>
+          </div>
+        </section>
+        <section id="over" class="overlay">
+          <h2>Game Over</h2>
+          <p>Score: <b id="oScore">0</b></p>
+          <div class="row">
+            <button class="big" data-act="restart">Try again</button
+            ><button class="big alt" data-act="menu">Menu</button>
+          </div>
+        </section>
+        <section id="win" class="overlay">
+          <h2>Level Cleared!</h2>
+          <p>Score: <b id="wScore">0</b></p>
+          <div class="row">
+            <button class="big" id="bNext">Next level</button
+            ><button class="big alt" data-act="menu">Menu</button>
+          </div>
+        </section>
+      </main>
+    </div>
+    <!-- Classic scripts (not ES modules) so the game works straight from file:// -->
+    <script src="scripts.js"></script>
+  </body>
+</html>
